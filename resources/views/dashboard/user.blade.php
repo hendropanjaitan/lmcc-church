@@ -1,0 +1,70 @@
+@extends('layouts.app')
+@section('title', 'Dashboard')
+@section('content')
+<div class="max-w-4xl mx-auto px-4 py-8">
+    <h1 class="text-2xl font-extrabold mb-6">Dashboard</h1>
+    
+    <!-- Welcome Card -->
+    <div class="card-dark rounded-xl p-6 mb-6">
+        <h2 class="text-lg font-bold mb-2">Selamat datang, {{ $user->name }}!</h2>
+        <p class="text-gray-400 text-sm">House of Mutual Encouragement</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+        <div class="card-dark rounded-xl p-4 text-center">
+            <p class="text-2xl font-extrabold text-[#3d9eff]">Rp {{ number_format($totalDonation, 0, ',', '.') }}</p>
+            <p class="text-xs text-gray-400 mt-1">Total Donasi</p>
+        </div>
+        <div class="card-dark rounded-xl p-4 text-center">
+            <p class="text-2xl font-extrabold text-[#b4a0ff]">{{ $donations->count() }}</p>
+            <p class="text-xs text-gray-400 mt-1">Riwayat Donasi</p>
+        </div>
+        <div class="card-dark rounded-xl p-4 text-center">
+            <p class="text-2xl font-extrabold text-green-400">{{ $schedules->count() }}</p>
+            <p class="text-xs text-gray-400 mt-1">Jadwal Aktif</p>
+        </div>
+    </div>
+
+    <!-- Recent Donations -->
+    <div class="card-dark rounded-xl p-6 mb-6">
+        <h3 class="text-lg font-bold mb-4">Riwayat Donasi Terakhir</h3>
+        @if($donations->isEmpty())
+            <p class="text-gray-500 text-sm">Belum ada donasi.</p>
+        @else
+            <div class="space-y-3">
+                @foreach($donations as $donation)
+                <div class="flex items-center justify-between py-2 border-b border-white/5">
+                    <div>
+                        <p class="text-sm font-semibold">Rp {{ number_format($donation->amount, 0, ',', '.') }}</p>
+                        <p class="text-xs text-gray-500">{{ $donation->purpose ?? 'Donasi' }}</p>
+                    </div>
+                    <span class="text-xs px-2 py-1 rounded-full {{ $donation->status === 'verified' ? 'bg-green-500/20 text-green-300' : ($donation->status === 'pending' ? 'bg-yellow-500/20 text-yellow-300' : 'bg-red-500/20 text-red-300') }}">
+                        {{ ucfirst($donation->status) }}
+                    </span>
+                </div>
+                @endforeach
+            </div>
+        @endif
+        <a href="{{ route('donation') }}" class="inline-block mt-4 text-sm text-[#3d9eff] hover:underline">Donasi lagi →</a>
+    </div>
+
+    <!-- Latest Articles -->
+    <div class="card-dark rounded-xl p-6">
+        <h3 class="text-lg font-bold mb-4">Berita Terbaru</h3>
+        @if($latestArticles->isEmpty())
+            <p class="text-gray-500 text-sm">Belum ada berita.</p>
+        @else
+            <div class="space-y-3">
+                @foreach($latestArticles as $article)
+                <a href="{{ route('articles.show', $article->slug) }}" class="block py-2 border-b border-white/5 hover:text-[#3d9eff] transition">
+                    <p class="text-sm font-semibold">{{ $article->title }}</p>
+                    <p class="text-xs text-gray-500">{{ $article->published_at?->diffForHumans() }}</p>
+                </a>
+                @endforeach
+            </div>
+        @endif
+        <a href="{{ route('articles.index') }}" class="inline-block mt-4 text-sm text-[#3d9eff] hover:underline">Lihat semua →</a>
+    </div>
+</div>
+@endsection
